@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7f5"><meta name="description" content="Ein einfacher persönlicher Tageszähler für Lebensmittel und Rezepte.">
+<title>Heute · Mein Kalorienzähler</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.png"><link rel="apple-touch-icon" href="./icon.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="shell">
+<header class="top"><div class="brand"><div class="brandmark">h</div><div><h1>Heute</h1><p>Mein Kalorienzähler</p></div></div><div class="actions"><button class="iconbtn" id="settings" title="Einstellungen" aria-label="Einstellungen">☷</button><button class="iconbtn" id="reset" title="Tagesliste leeren" aria-label="Tagesliste leeren"><span class="trash-art" aria-hidden="true"></span></button></div></header>
+<section class="total" aria-label="Tagesbilanz">
+<p class="date" id="date"></p><p class="total-label">Heute aufgenommen</p>
+<div class="total-number"><span id="total" aria-live="polite">0</span><span class="unit">kcal</span></div>
+<p class="total-note" id="count">Noch keine Einträge</p>
+</section>
+<section class="capture panel">
+<div class="capture-top"><div><h2>Essen erfassen</h2><p>Einsprechen oder direkt eingeben.</p></div><button id="mic" class="microphone" aria-label="Spracheingabe starten" title="Spracheingabe starten"><span class="mic-art" aria-hidden="true"></span></button></div>
+<form id="capture-form">
+<textarea id="speech" rows="3" placeholder="z. B. Mittagessen, 180 g gekochter Reis, 5 g Öl" aria-label="Lebensmittel und Mengen"></textarea>
+<div class="quick-actions"><button type="button" class="chip" id="breakfast">Frühstück wie immer</button><button type="button" class="chip" id="recipe">+ Rezept</button></div>
+<div id="feedback" aria-live="polite" class="feedback" hidden></div>
+<button class="primary" type="submit">Eintragen</button>
+</form>
+</section>
+<section class="section"><div class="section-heading"><h2>Meine Mahlzeiten</h2><button class="text-btn" id="manual">+ Manuell</button></div><div id="meals"></div></section>
+<section class="section leftovers"><div class="section-heading"><h2>Rezepte &amp; Reste</h2><button class="text-btn" id="new-recipe">+ Neu</button></div><div id="recipes"></div></section>
+<footer>Nur auf diesem Gerät gespeichert. <button id="help" class="text-btn">So funktioniert’s</button></footer>
+</main>
+<dialog id="dialog"><div class="dialog-inner"><div class="dialog-header"><h2 id="dialog-title"></h2><button class="iconbtn" id="close" aria-label="Schließen">×</button></div><div id="dialog-content"></div></div></dialog>
+<script src="./core.js"></script><script src="./app.js"></script>
+</body></html>
