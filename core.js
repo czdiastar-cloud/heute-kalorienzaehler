@@ -28,6 +28,14 @@ function parse(input,foods,recipes=[],last="Mahlzeit",breakfast=[]){
  // Explicit label values, e.g. "40 g Riegel mit 545 kcal pro 100 g".
  s=s.replace(/(\d+(?:[.,]\d+)?)\s*(?:gramm|g\b)\s+(?:von\s+1\s+)?([a-z][a-z -]*?)\s*(?:,\s*der|,\s*die|mit|hat)\s*(\d+(?:[.,]\d+)?)\s*(?:kilokalorien|kalorien|kcal)\s*(?:auf|pro|je)\s*100\s*(?:gramm|g\b)?(?:\s*hat)?/g,(_,q,name,rate)=>{q=Number(q.replace(",","."));rate=Number(rate.replace(",","."));entries.push(mk(name.trim()==="riegel"?"Riegel":name.trim(),q,"g",q*rate/100,false));return " ";});
  s=s.replace(/(?:die\s+)?haelfte\s+(?:von\s+)?(?:1\s+)?riegel\s*[, ]*(?:der\s+|mit\s+|hat\s+)?(\d+(?:[.,]\d+)?)\s*(?:kilokalorien|kalorien|kcal)(?:\s*hat)?/g,(_,q)=>{entries.push(mk("Riegel",0.5,"Stück",Number(q.replace(",","."))/2,false));return " ";});
+ // A consumed quantity with an explicit total (not kcal per 100), e.g. "100 g Lebensmittel mit 200 kcal".
+ s=s.replace(/(\d+(?:[.,]\d+)?)\s*(gramm|gr\b|g\b|milliliter|ml\b)\s+([a-z][a-z -]*?)\s*(?:,\s*(?:der|die|das)\s+hat\s+|(?:mit|hat|entspricht)\s+(?:insgesamt\s+)?|insgesamt\s+)(\d+(?:[.,]\d+)?)\s*(?:kilokalorien|kalorien|kcal)(?!\s*(?:auf|pro|je)\s*100)(?=\s*(?:$|[.,+]|(?:und|plus|dazu|noch)\b|\d))/g,(_,q,u,name,k)=>{
+  q=Number(q.replace(",","."));k=Number(k.replace(",","."));
+  u=/milliliter|ml/.test(u)?"ml":"g";name=name.trim().replace(/\s+(?:von gestern|vom vortag|von heute|gegessen)$/,"").trim();
+  const food=byName(name,foods);const display=food?.name||({"kloss":"Kloß","kloesse":"Klöße","kloesschen":"Klößchen","riegel":"Riegel"}[name])||(name.charAt(0).toUpperCase()+name.slice(1));
+  if(!name||q<=0||!Number.isFinite(q)||!Number.isFinite(k))unknown.push("Ungültige Menge");else entries.push(mk(display,q,u,k,false));
+  return " ";
+ });
  // turn common item-first calorie statements into value-first
  s=s.replace(/\b(?:\d+(?:[.,]\d+)?)?\s*(riegel|kaese|violife)\s+(?:mit|hat|zu)\s+(\d+(?:[.,]\d+)?)\s*(?:kcal|kilokalorien|kalorien)\b/g,(_,n,q)=>q+" kcal "+n);
  s=s.replace(/\b(\d+(?:[.,]\d+)?)\s*(riegel|kaese)\b(?!\s*(?:mit|hat|zu))/g,(_,q,n)=>q+" stueck "+n);
@@ -57,3 +65,4 @@ function parse(input,foods,recipes=[],last="Mahlzeit",breakfast=[]){
 root.Core={seed,uid,norm,byName,parse,mk,foodEntry};
 if(typeof module!=="undefined")module.exports=root.Core;
 })(typeof window!=="undefined"?window:globalThis);
+
