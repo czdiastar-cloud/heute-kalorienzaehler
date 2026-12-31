@@ -21,6 +21,50 @@ const nums=["null","eins","zwei","drei","vier","fuenf","sechs","sieben","acht","
 let words={ein:1,eine:1,einen:1,einem:1,halbe:0.5,halben:0.5,halb:0.5};nums.forEach((v,i)=>words[v]=i);for(let n=20;n<100;n++){let o=n%10;words[(o?(o===1?"ein":nums[o])+"und":"")+tens[Math.floor(n/10)]]=n;}for(let n=100;n<1000;n++){let r=n%100;let base=(Math.floor(n/100)===1?"ein":nums[Math.floor(n/100)])+"hundert";let rest=r===0?"":r<20?nums[r]:((r%10?(r%10===1?"ein":nums[r%10])+"und":"")+tens[Math.floor(r/10)]);words[base+rest]=n;if(n===100)words.hundert=100;if(n>100&&n<200)words["hundert"+rest]=n;}
 function prep(x){return norm(x).replace(/\b[a-z]+\b/g,w=>Object.hasOwn(words,w)?String(words[w]):w).replace(/(\d+(?:[.,]\d+)?)\s*(?:minus|-)\s*(\d+(?:[.,]\d+)?)/g,(_,a,b)=>String(Number(a.replace(",","."))-Number(b.replace(",",".")))).replace(/(halber|1\/2)\s+riegel/,"0.5 riegel");}
 function mealLabel(s){if(/zweites? mittag/.test(s))return "Zweites Mittagessen";if(/erstes? mittag/.test(s))return "Erstes Mittagessen";if(/fruehstueck/.test(s))return "Frühstück";if(/mittag/.test(s))return "Mittagessen";if(/abend/.test(s))return "Abendessen";if(/snack|nachmittag|zwischendurch/.test(s))return "Snack";return null;}
+// Normalize common German dish-name inflections and compound spellings.
+const dishEndings=[
+ [/kloesschen$|kloesse$|kloessen$|kloss$|klos$/,"kloss"],
+ [/knoedel[n]?$/,"knoedel"],
+ [/puffer[n]?$/,"puffer"], [/waffeln?$/,"waffel"],
+ [/suppen?$/,"suppe"], [/auflaeuf(?:e|en)$|auflauf$/,"auflauf"],
+ [/kuchen$/,"kuchen"], [/broetchen$/,"broetchen"],
+ [/plaetzchen$/,"plaetzchen"], [/pfannkuchen$/,"pfannkuchen"],
+ [/salate[n]?$|salat$/,"salat"], [/gerichte[n]?$|gericht$/,"gericht"],
+ [/frikadellen?$/,"frikadelle"], [/buletten?$/,"bulette"],
+ [/bratlinge[n]?$|bratling$/,"bratling"], [/burger[n]?$/,"burger"],
+ [/muffins?$/,"muffin"], [/pizzen$|pizzas?$|pizza$/,"pizza"],
+ [/pasteten?$/,"pastete"], [/rollen?$/,"rolle"],
+ [/taschen?$/,"tasche"], [/flammkuchen$/,"flammkuchen"],
+ [/eintoepf(?:e|en)$|eintopf$/,"eintopf"], [/sossen$|sosse$/,"sosse"],
+ [/milchreis$/,"milchreis"], [/breie$|brei$/,"brei"], [/porridge$/,"porridge"]
+];
+function recipeWords(s){
+ return norm(s).replace(/\b(?:von gestern|vom vortag|von heute|von vorgestern)\b/g," ")
+  .replace(/\b(?:und|plus|mit|noch|dazu|zusaetzlich|weiter|gegessen|esse|ich|habe|heute|gestern|vorgestern|bitte)\b/g," ")
+  .replace(/^[\s.,+]+|[\s.,+]+$/g,"").replace(/\s+/g," ").trim();
+}
+function recipeKey(s){
+ let key=recipeWords(s).replace(/\bclose\b/g,"kloss").replace(/[^a-z0-9]/g,"");
+ for(const [ending,stem] of dishEndings)if(ending.test(key))return key.replace(ending,stem);
+ return key;
+}
+const isDishKey=key=>dishEndings.some(([,stem])=>key.endsWith(stem));
+function findRecipes(name,recipes){
+ const q=recipeKey(name);if(!q)return [];
+ const available=rs=>{let active=rs.filter(r=>Number(r.remaining)>0);return active.length?active:rs;};
+ const exact=recipes.filter(r=>recipeKey(r.name)===q);
+ const short=recipes.filter(r=>{const n=recipeKey(r.name);return n!==q && q.length>=4 && isDishKey(q) && n.endsWith(q);});
+ // A generic dish word can refer to several saved recipes. Never guess.
+ if(dishEndings.some(([,stem])=>stem===q))return available([...exact,...short]);
+ if(exact.length)return available(exact);
+ // Handle regular plural suffixes for otherwise unlisted recipe names.
+ const pluralPair=(a,b)=>{if(a.length>b.length)[a,b]=[b,a];return a.length>=5&&["n","en","e","er","s"].some(x=>a+x===b);};
+ const inflected=recipes.filter(r=>pluralPair(q,recipeKey(r.name)));
+ if(inflected.length)return available(inflected);
+ if(short.length)return available(short);
+ // Preserve previous support for longer, partial recipe names.
+ return available(recipes.filter(r=>{const n=recipeKey(r.name);return q.length>5&&n.length>5&&(n.includes(q)||q.includes(n));}));
+}
 function parse(input,foods,recipes=[],last="Mahlzeit",breakfast=[]){
  let s=prep(input);let label=mealLabel(s)||last;const entries=[],unknown=[];let consumed={};const standard=/fruehstueck\s+wie\s+immer/.test(s);
  if(standard){if(!breakfast.length)return {entries:[],unknown:["Lege zuerst dein Standardfrühstück unter Einstellungen fest."],label}; for(const item of breakfast){const f=foods.find(f=>f.id===item.foodId);if(f)entries.push(foodEntry(f,item.amount,item.unit||"g"));}s=s.replace(/fruehstueck\s+wie\s+immer/g,"").replace(/ohne\s+(obst|hafermilch)/g,"");}
@@ -39,18 +83,24 @@ function parse(input,foods,recipes=[],last="Mahlzeit",breakfast=[]){
  // turn common item-first calorie statements into value-first
  s=s.replace(/\b(?:\d+(?:[.,]\d+)?)?\s*(riegel|kaese|violife)\s+(?:mit|hat|zu)\s+(\d+(?:[.,]\d+)?)\s*(?:kcal|kilokalorien|kalorien)\b/g,(_,n,q)=>q+" kcal "+n);
  s=s.replace(/\b(\d+(?:[.,]\d+)?)\s*(riegel|kaese)\b(?!\s*(?:mit|hat|zu))/g,(_,q,n)=>q+" stueck "+n);
- // unitless pieces recognized only for existing recipe names or units with explicit recipe keyword
- s=s.replace(/\b(\d+(?:[.,]\d+)?)\s+(?:mango kartoffel)?\s*(kloesse|kloesschen|kartoffelpuffer)\b/g,(_,q,n)=>q+" stueck "+n);
+ // A number directly followed by a matching count-based recipe implies pieces.
+ // Preserve the full recipe name and only infer the unit when it can be justified.
+ s=s.replace(/\b(\d+(?:[.,]\d+)?)\s+([a-z][a-z -]*)(?=\s*(?:$|[.,+]|\d))/g,(all,q,n)=>{
+  if(/^(?:gramm|gr\b|g\b|milliliter|ml\b|stueck(?:e)?\b|kilokalorien|kalorien|kcal|teeloeffel|tl\b)/.test(n))return all;
+  const name=recipeWords(n),matches=findRecipes(name,recipes),key=recipeKey(name);
+  if(matches.some(r=>r.unit==="Stück")||(!matches.length&&/(?:kloss|puffer)$/.test(key)))return q+" stueck "+n;
+  return all;
+ });
  s=s.replace(/\b(\d+(?:[.,]\d+)?)\s*(teeloeffel|tl)\s+(omega[- ]?3[- ]?oel|hanfoel|oel)\b/g,(_,q,u,n)=>(Number(q.replace(",","."))*4.6)+" g "+n);
  const pattern=/(\d+(?:[.,]\d+)?)\s*(kilokalorien|kalorien|kcal|gramm|gr\b|g\b|milliliter|ml\b|stueck(?:e)?\b)/g;const ms=[...s.matchAll(pattern)];
  for(let i=0;i<ms.length;i++){
  const m=ms[i],q=Number(m[1].replace(",","."));let u=m[2];u=/kcal|kalorien/.test(u)?"kcal":/stueck/.test(u)?"Stück":/ml|milliliter/.test(u)?"ml":"g";
- let name=s.slice(m.index+m[0].length,ms[i+1]?.index??s.length).replace(/^[\s.,+]*(von|mit|mein)?\s*/,"").replace(/\b(und|plus|mit|noch|dazu|zusaetzlich|weiter|gegessen|esse|ich|habe|heute|gestern|von gestern|vom vortag)\b/g," ").replace(/^[\s.,+]+|[\s.,+]+$/g,"").replace(/\s+/g," ").trim();
+ let name=recipeWords(s.slice(m.index+m[0].length,ms[i+1]?.index??s.length).replace(/^[\s.,+]*(?:von|mit|mein)\b\s*/,""));
  if(!name&&u==="kcal"){name="Lebensmittel";}if(!Number.isFinite(q)||q<=0){unknown.push("Ungültige Menge");continue;}
  if(u==="kcal"){entries.push(mk(name==="kaese"?"Käse":name==="riegel"?"Riegel":(name||"Lebensmittel"),null,"",q,false));continue;}
- let matches=recipes.filter(r=>{const n=norm(r.name).replace(/-/g," "); name=name.replace(/-/g," ");return name===n||(name.length>5&&(n.includes(name)||name.includes(n)))||(name==="kloesse"&&n.includes("kloesse"));});
+ let matches=findRecipes(name,recipes);
  if(matches.length===1){const r=matches[0];if(r.unit!==u){unknown.push("Bitte "+r.name+" in "+r.unit+" eingeben.");continue;}if(q+(consumed[r.id]||0)>r.remaining+1e-6){unknown.push("Für "+r.name+" ist nicht diese Menge gespeichert.");continue;}consumed[r.id]=(consumed[r.id]||0)+q;entries.push(mk(r.name,q,u,r.kcal*q/r.yield,true,{recipeId:r.id}));continue;}
- if(matches.length>1){unknown.push("Mehrere Rezepte passen zu „"+name+"“. Bitte in der Rezeptliste auswählen.");continue;}
+ if(matches.length>1){unknown.push("Mehrere Rezepte passen zu „"+name+"“: "+matches.map(r=>r.name).join(", ")+". Bitte den vollständigen Namen nennen oder in der Rezeptliste auswählen.");continue;}
  if(u==="Stück"){unknown.push("Bitte Kalorien oder Gewicht für „"+name+"“ angeben.");continue;}
  const f=byName(name,foods);if(!f){unknown.push(q+" "+u+" "+(name||"(Lebensmittel fehlt)"));continue;}
  const entry=foodEntry(f,q,u);
