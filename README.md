@@ -1,4 +1,4 @@
-# Heute – Mein Kalorienzähler
+# Mahlzeit – Mein Essensbegleiter
 
 Mobile, statische Web-App für die tägliche Erfassung von Lebensmitteln und Rezeptportionen. Keine Historie oder Kalorienziele; die Tagesliste wird manuell geleert.
 
