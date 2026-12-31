@@ -3,7 +3,7 @@
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 const norm=s=>String(s).toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[–—]/g,"-").replace(/[^a-z0-9., +\-]/g," ").replace(/\s+/g," ").trim();
 const seed=[{"id":"g0","name":"Apfel","rate":52,"aliases":["aepfel"],"estimate":true,"basis":"g"},{"id":"g1","name":"Banane","rate":89,"aliases":["bananen"],"estimate":true,"basis":"g"},{"id":"g2","name":"Birne","rate":57,"aliases":["birnen"],"estimate":true,"basis":"g"},{"id":"g3","name":"Orange","rate":47,"aliases":["orangen"],"estimate":true,"basis":"g"},{"id":"g4","name":"Erdbeeren","rate":32,"aliases":["erdbeere"],"estimate":true,"basis":"g"},{"id":"g5","name":"Mango","rate":60,"aliases":["mangos","tk mango"],"estimate":true,"basis":"g"},{"id":"g6","name":"Weintrauben","rate":69,"aliases":["trauben"],"estimate":true,"basis":"g"},{"id":"g7","name":"Honigmelone","rate":36,"aliases":["honig melone"],"estimate":true,"basis":"g"},{"id":"g8","name":"Kaki","rate":70,"aliases":["kakis"],"estimate":true,"basis":"g"},{"id":"g9","name":"Karotten","rate":39,"aliases":["karotte","moehren","moehre"],"estimate":true,"basis":"g"},{"id":"g10","name":"Brokkoli","rate":34,"aliases":["broccoli"],"estimate":true,"basis":"g"},{"id":"g11","name":"Blumenkohl","rate":25,"aliases":["blumenkohls"],"estimate":true,"basis":"g"},{"id":"g12","name":"Zucchini","rate":17,"aliases":["zuchini"],"estimate":true,"basis":"g"},{"id":"g13","name":"Kartoffeln, gekocht","rate":77,"aliases":["kartoffeln","kartoffel","gekochte kartoffeln"],"estimate":true,"basis":"g"},{"id":"g14","name":"Kartoffeln, roh","rate":77,"aliases":["rohe kartoffeln","kartoffeln roh"],"estimate":true,"basis":"g"},{"id":"g15","name":"Süßkartoffeln","rate":86,"aliases":["suesskartoffel"],"estimate":true,"basis":"g"},{"id":"g16","name":"Zwiebeln","rate":40,"aliases":["zwiebel"],"estimate":true,"basis":"g"},{"id":"g17","name":"Paprika","rate":31,"aliases":["paprikas"],"estimate":true,"basis":"g"},{"id":"g18","name":"Gurke","rate":15,"aliases":["gurken"],"estimate":true,"basis":"g"},{"id":"g19","name":"Tomaten","rate":18,"aliases":["tomate"],"estimate":true,"basis":"g"},{"id":"g20","name":"Spinat","rate":23,"aliases":["blattspinat"],"estimate":true,"basis":"g"},{"id":"g21","name":"Kohlrabi","rate":27,"aliases":["kohl rabi"],"estimate":true,"basis":"g"},{"id":"g22","name":"Fenchel","rate":31,"aliases":[],"estimate":true,"basis":"g"},{"id":"g23","name":"Kürbis","rate":26,"aliases":["kuerbis"],"estimate":true,"basis":"g"},{"id":"g24","name":"Rotkohl, roh","rate":31,"aliases":["rotkohl"],"estimate":true,"basis":"g"},{"id":"g25","name":"Pak Choi","rate":13,"aliases":["pakchoi","pack choi"],"estimate":true,"basis":"g"},{"id":"g26","name":"Spitzkohl","rate":24,"aliases":["spitz kohl"],"estimate":true,"basis":"g"},{"id":"g27","name":"Chicorée","rate":17,"aliases":["chicoree"],"estimate":true,"basis":"g"},{"id":"g28","name":"Grünkohl","rate":35,"aliases":["gruenkohl"],"estimate":true,"basis":"g"},{"id":"g29","name":"Rote Bete","rate":43,"aliases":["rote beete"],"estimate":true,"basis":"g"},{"id":"g30","name":"Erbsen","rate":81,"aliases":[],"estimate":true,"basis":"g"},{"id":"g31","name":"Salat","rate":15,"aliases":["salatblaetter"],"estimate":true,"basis":"g"},{"id":"g32","name":"Haferflocken","rate":370,"aliases":["hafer flakes","haferflakes"],"estimate":true,"basis":"g"},{"id":"g33","name":"Reis, gekocht","rate":130,"aliases":["gekochter reis","basmatireis gekocht","basmati reis","basmatireis","reis"],"estimate":true,"basis":"g"},{"id":"g34","name":"Reis, trocken","rate":350,"aliases":["langkornreis","reis trocken","ungekochter reis"],"estimate":true,"basis":"g"},{"id":"g35","name":"Nudeln, trocken","rate":350,"aliases":["nudeln","reisnudeln"],"estimate":true,"basis":"g"},{"id":"g36","name":"Hirse, trocken","rate":350,"aliases":["hirse"],"estimate":true,"basis":"g"},{"id":"g37","name":"Hafermehl","rate":370,"aliases":["hafer mehl"],"estimate":true,"basis":"g"},{"id":"g38","name":"Reismehl","rate":360,"aliases":["reis mehl"],"estimate":true,"basis":"g"},{"id":"g39","name":"Kartoffelmehl","rate":350,"aliases":["kartoffelstaerke"],"estimate":true,"basis":"g"},{"id":"g40","name":"Paniermehl","rate":350,"aliases":["semmelbroesel"],"estimate":true,"basis":"g"},{"id":"g41","name":"Brot","rate":250,"aliases":[],"estimate":true,"basis":"g"},{"id":"g42","name":"Reiswaffeln","rate":380,"aliases":["reiswaffel"],"estimate":true,"basis":"g"},{"id":"g43","name":"Joghurt","rate":65,"aliases":[],"estimate":true,"basis":"g"},{"id":"g44","name":"Milch","rate":60,"aliases":[],"estimate":true,"basis":"g"},{"id":"g45","name":"Hafermilch","rate":45,"aliases":["haferdrink","hafer milch"],"estimate":true,"basis":"g"},{"id":"g46","name":"Kokosjoghurt","rate":100,"aliases":["kokos joghurt"],"estimate":true,"basis":"g"},{"id":"g47","name":"Sahne","rate":190,"aliases":[],"estimate":true,"basis":"g"},{"id":"g48","name":"Kokosmilch","rate":200,"aliases":["kokos milch"],"estimate":true,"basis":"g"},{"id":"g49","name":"Öl","rate":884,"aliases":["oel","pflanzenoel","hanfoel","kokosoel"],"estimate":true,"basis":"g"},{"id":"g50","name":"Butter","rate":740,"aliases":[],"estimate":true,"basis":"g"},{"id":"g51","name":"Mandeln","rate":580,"aliases":["mandel"],"estimate":true,"basis":"g"},{"id":"g52","name":"Rosinen","rate":300,"aliases":["rosine"],"estimate":true,"basis":"g"},{"id":"g53","name":"Datteln","rate":280,"aliases":["dattel"],"estimate":true,"basis":"g"},{"id":"g54","name":"Pistazienkerne","rate":560,"aliases":["pistazien ohne schale"],"estimate":true,"basis":"g"},{"id":"g55","name":"Pistazien mit Schale","rate":280,"aliases":["pistazien"],"estimate":true,"basis":"g"},{"id":"g56","name":"Mandelmus","rate":620,"aliases":[],"estimate":true,"basis":"g"},{"id":"g57","name":"Honig","rate":304,"aliases":[],"estimate":true,"basis":"g"},{"id":"g58","name":"Zucker","rate":400,"aliases":[],"estimate":true,"basis":"g"},{"id":"g59","name":"Wasser","rate":0,"aliases":[],"estimate":true,"basis":"g"},{"id":"g60","name":"Salz","rate":0,"aliases":[],"estimate":true,"basis":"g"}];
-const byName=(s,foods)=>{
+const matchFood=(s,foods)=>{
  const t=norm(s).replace(/-/g," ").replace(/\b(nochmal|noch|weitere|zusaetzlich|rohgewicht|roh gewogen|trocken gewogen|bereits|gewogen|dazu|komplett|alles|mit|und|plus|von|dem|der|den|meine[nr]?|meinem|mein)\b/g," ").replace(/\s+/g," ").trim();
  const clean=norm(s).replace(/-/g," ").replace(/\b(nochmal|noch|weitere|zusaetzlich|rohgewicht|roh gewogen|trocken gewogen|bereits|gewogen|dazu|komplett|alles|und|plus)\b/g," ").replace(/\s+/g," ").trim();
  let best=null,score=-1;
@@ -15,6 +15,28 @@ const byName=(s,foods)=>{
  }
  return best;
 };
+// Personal values always take priority over built-in estimates.
+const foodKey=s=>norm(s).replace(/[-,]/g," ").replace(/\s+/g," ").trim();
+const foodKeys=f=>new Set([f.name,...f.aliases].map(foodKey));
+function localOverride(standard,foods){
+ const byId=foods.find(f=>f.id===standard.id);if(byId)return byId;
+ const exact=foods.filter(f=>foodKey(f.name)===foodKey(standard.name));if(exact.length===1)return exact[0];
+ const keys=foodKeys(standard);
+ const related=foods.filter(f=>[...foodKeys(f)].some(k=>keys.has(k)));
+ return related.length===1?related[0]:null;
+}
+function byName(s,foods=[]){
+ const local=matchFood(s,foods);if(local)return local;
+ const standard=matchFood(s,seed);
+ return standard?(localOverride(standard,foods)||standard):null;
+}
+function foodById(id,foods=[]){
+ const local=foods.find(f=>f.id===id);if(local)return local;
+ const standard=seed.find(f=>f.id===id);return standard?(localOverride(standard,foods)||standard):null;
+}
+function foodOptions(foods=[]){
+ return [...foods,...seed.filter(f=>!localOverride(f,foods))];
+}
 const mk=(name,amount,unit,kcal,estimate=false,extra={})=>({id:uid(),name,amount,unit,kcal,estimate,...extra});
 function foodEntry(f,q,u){return mk(f.name,q,u,q*f.rate/100,f.estimate||u!==f.basis,{foodId:f.id});}
 const nums=["null","eins","zwei","drei","vier","fuenf","sechs","sieben","acht","neun","zehn","elf","zwoelf","dreizehn","vierzehn","fuenfzehn","sechzehn","siebzehn","achtzehn","neunzehn"]; const tens=["","","zwanzig","dreissig","vierzig","fuenfzig","sechzig","siebzig","achtzig","neunzig"];
@@ -67,7 +89,7 @@ function findRecipes(name,recipes){
 }
 function parse(input,foods,recipes=[],last="Mahlzeit",breakfast=[]){
  let s=prep(input);let label=mealLabel(s)||last;const entries=[],unknown=[];let consumed={};const standard=/fruehstueck\s+wie\s+immer/.test(s);
- if(standard){if(!breakfast.length)return {entries:[],unknown:["Lege zuerst dein Standardfrühstück unter Einstellungen fest."],label}; for(const item of breakfast){const f=foods.find(f=>f.id===item.foodId);if(f)entries.push(foodEntry(f,item.amount,item.unit||"g"));}s=s.replace(/fruehstueck\s+wie\s+immer/g,"").replace(/ohne\s+(obst|hafermilch)/g,"");}
+ if(standard){if(!breakfast.length)return {entries:[],unknown:["Lege zuerst dein Standardfrühstück unter Einstellungen fest."],label}; for(const item of breakfast){const f=foodById(item.foodId,foods);if(f)entries.push(foodEntry(f,item.amount,item.unit||"g"));}s=s.replace(/fruehstueck\s+wie\s+immer/g,"").replace(/ohne\s+(obst|hafermilch)/g,"");}
  if(/\b(ich meinte|doch nur|korrigiere|stattdessen|nicht gegessen|zurueck|abziehen)\b/.test(s))return {entries:[],unknown:["Bitte korrigiere den betreffenden Eintrag über „Bearbeiten“ oder formuliere die endgültige Menge."],label};
  // Explicit label values, e.g. "40 g Riegel mit 545 kcal pro 100 g".
  s=s.replace(/(\d+(?:[.,]\d+)?)\s*(?:gramm|g\b)\s+(?:von\s+1\s+)?([a-z][a-z -]*?)\s*(?:,\s*der|,\s*die|mit|hat)\s*(\d+(?:[.,]\d+)?)\s*(?:kilokalorien|kalorien|kcal)\s*(?:auf|pro|je)\s*100\s*(?:gramm|g\b)?(?:\s*hat)?/g,(_,q,name,rate)=>{q=Number(q.replace(",","."));rate=Number(rate.replace(",","."));entries.push(mk(name.trim()==="riegel"?"Riegel":name.trim(),q,"g",q*rate/100,false));return " ";});
@@ -112,7 +134,7 @@ function parse(input,foods,recipes=[],last="Mahlzeit",breakfast=[]){
  if(!entries.length&&!unknown.length)unknown.push("Keine Lebensmittel erkannt.");
  return {entries,unknown,label};
 }
-root.Core={seed,uid,norm,byName,parse,mk,foodEntry};
+root.Core={seed,uid,norm,byName,foodById,foodOptions,parse,mk,foodEntry};
 if(typeof module!=="undefined")module.exports=root.Core;
 })(typeof window!=="undefined"?window:globalThis);
 
