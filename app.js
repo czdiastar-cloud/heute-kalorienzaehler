@@ -71,18 +71,35 @@ function foodDialog(f=null){
  $("#food-form").onsubmit=e=>{e.preventDefault();let v={id:f?.id||uid(),name:$("#food-name").value.trim(),aliases:$("#food-alias").value.split(",").map(x=>x.trim()).filter(Boolean),rate:Number($("#food-rate").value),basis:$("#food-basis").value,estimate:$("#food-est").checked};if(f)state.foods=state.foods.map(x=>x.id===f.id?v:x);else state.foods.push(v);save();foodList();};
  $("#back-food").onclick=foodList;if(f)$("#delete-food").onclick=()=>{state.foods=state.foods.filter(x=>x.id!==f.id);save();foodList();};
 }
+function decodeSettings(text){
+ if(typeof text!=="string"||text.length>500000)throw Error();
+ let cfg=JSON.parse(text.trim());
+ if(cfg.v===2&&Array.isArray(cfg.f)&&Array.isArray(cfg.b)){
+  const foods=cfg.f.map((x,i)=>({id:"f"+i,name:x[0],rate:x[1],aliases:typeof x[2]==="string"&&x[2]?x[2].split(","):[],estimate:x[3]===1,basis:x[4]===1?"ml":"g"}));
+  const breakfast=cfg.b.map(x=>({foodId:"f"+x[0],amount:x[1],unit:x[2]===1?"ml":"g"}));
+  cfg={version:1,foods,breakfast};
+ }
+ if(cfg.version!==1||!Array.isArray(cfg.foods)||!cfg.foods.length||!Array.isArray(cfg.breakfast)||!cfg.foods.every(f=>typeof f.id==="string"&&typeof f.name==="string"&&f.name.trim()&&Number.isFinite(f.rate)&&f.rate>=0&&Array.isArray(f.aliases)&&f.aliases.every(a=>typeof a==="string")&&["g","ml"].includes(f.basis))||!cfg.breakfast.every(b=>cfg.foods.some(f=>f.id===b.foodId)&&Number.isFinite(b.amount)&&b.amount>0&&["g","ml"].includes(b.unit)))throw Error();
+ return cfg;
+}
+function importDialog(){
+ show("Persönliche Einstellungen",'<form id="import-form"><p class="dialog-copy">Kopiere den Importtext aus dem Chat und füge ihn hier ein. Die Daten bleiben auf diesem Gerät.</p><label class="field"><span>Importtext</span><textarea id="import-text" class="import-text" rows="4" placeholder="Hier den kopierten Text einfügen"></textarea></label><p class="notice">Oder wähle eine vorhandene JSON-Datei aus.</p><button class="secondary padded" type="button" id="import-file">Datei auswählen</button><input id="settings-file" type="file" accept=".json,.txt,application/json,text/plain" hidden><p class="inline-error" id="import-error"></p><button class="primary" type="submit">Übernehmen</button></form><button class="text-btn" id="return-settings">Zurück</button>');
+ $("#return-settings").onclick=settingsDialog;
+ $("#import-file").onclick=()=>$("#settings-file").click();
+ $("#settings-file").onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>500000)throw Error();$("#import-text").value=await file.text();}catch{$("#import-error").textContent="Die Datei konnte nicht gelesen werden.";}};
+ $("#import-form").onsubmit=e=>{e.preventDefault();try{
+  const cfg=decodeSettings($("#import-text").value);
+  if(!confirm("Lebensmittelwerte und Standardfrühstück übernehmen? Bereits erfasste Mahlzeiten und Rezepte bleiben unverändert."))return;
+  const incomingNames=new Set(cfg.foods.map(f=>Core.norm(f.name)));
+  const existingCustom=state.foods.filter(f=>!/^g[0-9]+$/.test(f.id)&&!/^f[0-9]+$/.test(f.id)&&!incomingNames.has(Core.norm(f.name))&&!cfg.foods.some(x=>x.id===f.id));
+  state.foods=[...cfg.foods,...existingCustom];state.breakfast=cfg.breakfast;save();render();close();message("Persönliche Einstellungen übernommen.",true);
+ }catch{$("#import-error").textContent="Der Importtext ist nicht gültig. Bitte kopiere ihn vollständig aus dem Chat.";}};
+}
 function settingsDialog(){
- show("Einstellungen",'<button class="secondary padded" id="open-foods">Meine Lebensmittel</button><button class="secondary padded" id="open-breakfast">Standardfrühstück</button><button class="secondary padded" id="import-settings">Persönliche Einstellungen importieren</button><input id="settings-file" type="file" accept=".json,application/json" hidden><p class="notice">Die Importdatei bleibt auf diesem Gerät. Sie wird nicht hochgeladen. Die Tagesliste bleibt erhalten.</p><p class="inline-error" id="import-error"></p>');
+ show("Einstellungen",'<button class="secondary padded" id="open-foods">Meine Lebensmittel</button><button class="secondary padded" id="open-breakfast">Standardfrühstück</button><button class="secondary padded" id="import-settings">Persönliche Einstellungen importieren</button><p class="notice">Deine persönlichen Daten werden nur in diesem Browser gespeichert.</p>');
  $("#open-foods").onclick=foodList;
  $("#open-breakfast").onclick=breakfastDialog;
- $("#import-settings").onclick=()=>$("#settings-file").click();
- $("#settings-file").onchange=async e=>{try{
- const file=e.target.files[0];if(!file)return;if(file.size>500000)throw Error();
- const cfg=JSON.parse(await file.text());
- if(cfg.version!==1||!Array.isArray(cfg.foods)||!Array.isArray(cfg.breakfast)||!cfg.foods.every(f=>typeof f.id==="string"&&typeof f.name==="string"&&Number.isFinite(f.rate)&&f.rate>=0&&Array.isArray(f.aliases)&&f.aliases.every(a=>typeof a==="string")&&["g","ml"].includes(f.basis))||!cfg.breakfast.every(b=>cfg.foods.some(f=>f.id===b.foodId)&&Number.isFinite(b.amount)&&b.amount>0&&["g","ml"].includes(b.unit)))throw Error();
- if(!confirm("Lebensmittel und Standardfrühstück aus der Datei übernehmen? Deine Tagesliste und Rezepte bleiben erhalten."))return;
- state.foods=cfg.foods;state.breakfast=cfg.breakfast;save();render();close();message("Persönliche Einstellungen übernommen.",true);
- }catch{$("#import-error").textContent="Die Einstellungsdatei konnte nicht gelesen werden.";}}
+ $("#import-settings").onclick=importDialog;
 }
 function breakfastDialog(){
  const pre=state.breakfast.map(b=>{const f=state.foods.find(f=>f.id===b.foodId);return f?b.amount+" "+b.unit+" "+f.name:"";}).filter(Boolean).join(", ");
